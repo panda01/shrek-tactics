@@ -8,5 +8,5 @@ Just playing around.
 
 This build follows cmake so inorder to build 
 ```bash
-mkdir -p build && cd build && cmake .. && make
+mkdir -p build && cd build && cmake .. && make && ./shrek-tactics
 ```
