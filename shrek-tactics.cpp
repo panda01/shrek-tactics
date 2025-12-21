@@ -1,15 +1,11 @@
 #include <allegro5/allegro5.h>
 #include <allegro5/allegro_font.h>
 #include <allegro5/allegro_image.h>
+#include <allegro5/allegro_primitives.h>
 #include <stdbool.h>
-
-void must_init(bool test, const char* description)
-{
-    if(test) return;
-
-    printf("Failed to initialize %s.\n", description);
-    exit(1);
-}
+#include "world.h"
+#include "soldier.h"
+#include "utils.h"
 
 int main(int argc, char** argv)
 {
@@ -23,16 +19,29 @@ int main(int argc, char** argv)
     ALLEGRO_EVENT_QUEUE* queue = al_create_event_queue();
     must_init(queue, "event queue");
 
-    ALLEGRO_DISPLAY* disp = al_create_display(1280, 800);
+    ALLEGRO_DISPLAY* disp = al_create_display(2560, 2000);
     must_init(disp, "display");
 
-    ALLEGRO_FONT* font = al_create_builtin_font();
-    must_init(font, "font");
-
     must_init(al_init_image_addon(), "image addon");
+    must_init(al_init_primitives_addon(), "primitives addon");
 
-    ALLEGRO_BITMAP* grass = al_load_bitmap("../assets/grass_small.png");
+    ALLEGRO_BITMAP* grass = al_load_bitmap("../assets/grass_small_2.png");
     must_init(grass, "grass");
+
+    ALLEGRO_BITMAP* man_sprite = al_load_bitmap("../assets/man_small.png");
+    must_init(man_sprite, "man sprite");
+
+    // Create world and set its grass tile
+    World world(15);
+    world.set_grass_tile(grass);
+
+    // Create a soldier and add it to the top left corner (0, 0)
+    Soldier* soldier = new Soldier();
+    soldier->set_sprite(man_sprite);
+    if (!world.add_tangible(soldier, 0, 0)) {
+        printf("Failed to add soldier to world at (0, 0)\n");
+        delete soldier;
+    }
 
     al_register_event_source(queue, al_get_keyboard_event_source());
     al_register_event_source(queue, al_get_display_event_source(disp));
@@ -53,6 +62,15 @@ int main(int argc, char** argv)
                 redraw = true;
                 break;
             case ALLEGRO_EVENT_KEY_DOWN:
+                if(event.keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
+                    done = true;
+                } else {
+                    // Let world handle the event
+                    if(world.handle_event(&event)) {
+                        redraw = true;
+                    }
+                }
+                break;
             case ALLEGRO_EVENT_DISPLAY_CLOSE:
                 done = true;
                 break;
@@ -65,19 +83,23 @@ int main(int argc, char** argv)
 
         if(redraw && al_is_event_queue_empty(queue))
         {
-            al_clear_to_color(al_map_rgb(5, 5, 5));
-            al_draw_text(font, al_map_rgb(255, 255, 255), 0, 0, 0, "Shrek Tactics!");
-            al_draw_bitmap(grass, 100, 100, 0);
+            al_clear_to_color(al_map_rgb(0, 0, 0));
+            
+            // Let the world render itself
+            world.render();
+            
+            al_draw_text(world.get_title_font(), al_map_rgb(255, 255, 255), 0, 0, 0, "Shrek Tactics!");
             al_flip_display();
 
             redraw = false;
         }
     }
 
-    al_destroy_font(font);
     al_destroy_display(disp);
     al_destroy_timer(timer);
     al_destroy_event_queue(queue);
+    al_destroy_bitmap(grass);
+    al_destroy_bitmap(man_sprite);
 
     return 0;
 }
