@@ -9,7 +9,9 @@
 Tangible::Tangible() {
     sprite = nullptr;
     move_speed = 0; // Default: cannot move
-    health = 100; // Default health
+    curr_health = 0; // Default health
+    max_health = 0; // Default max health
+    name = "Unnamed"; // Default name
 }
 
 Tangible::~Tangible() {
@@ -21,12 +23,35 @@ int Tangible::get_move_speed() const {
     return move_speed;
 }
 
-int Tangible::get_health() const {
-    return health;
+int Tangible::get_curr_health() const {
+    return curr_health;
 }
 
-void Tangible::set_health(int hp) {
-    health = hp;
+int Tangible::get_max_health() const {
+    return max_health;
+}
+
+std::string Tangible::get_name() const {
+    return name;
+}
+
+void Tangible::set_curr_health(int hp) {
+    curr_health = hp;
+}
+
+void Tangible::set_max_health(int hp) {
+    max_health = hp;
+}
+
+void Tangible::set_name(const std::string& n) {
+    name = n;
+}
+
+void Tangible::defend_from_attack(int attack_power) {
+    curr_health -= attack_power;
+    if (curr_health < 0) {
+        curr_health = 0;
+    }
 }
 
 void Tangible::set_sprite(ALLEGRO_BITMAP* spr) {

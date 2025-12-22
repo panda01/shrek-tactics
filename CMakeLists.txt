@@ -12,7 +12,7 @@ include_directories(${ALLEGRO5_INCLUDE_DIRS})
 link_directories(${ALLEGRO5_LIBRARY_DIRS})
 
 # Add executable
-add_executable(shrek_tactics shrek-tactics.cpp world.cpp utils.cpp tangible.cpp soldier.cpp menu.cpp grid_square.cpp)
+add_executable(shrek_tactics shrek-tactics.cpp world.cpp utils.cpp tangible.cpp soldier.cpp menu.cpp grid_square.cpp tangible_hud.cpp shrub.cpp)
 
 # Link libraries from pkg-config plus allegro_main
 target_link_libraries(shrek_tactics ${ALLEGRO5_LIBRARIES} allegro_main)

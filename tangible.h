@@ -9,7 +9,9 @@ class Tangible {
     protected:
         ALLEGRO_BITMAP* sprite;
         int move_speed;
-        int health;
+        int curr_health;
+        int max_health;
+        std::string name;
         
     public:
         Tangible();
@@ -17,10 +19,17 @@ class Tangible {
         
         // Getters
         int get_move_speed() const;
-        int get_health() const;
+        int get_curr_health() const;
+        int get_max_health() const;
+        std::string get_name() const;
         
         // Setters
-        void set_health(int hp);
+        void set_curr_health(int hp);
+        void set_max_health(int hp);
+        void set_name(const std::string& n);
+        
+        // Combat
+        void defend_from_attack(int attack_power);
         
         // Render the tangible at a given screen position
         virtual void render(float screen_x, float screen_y);
